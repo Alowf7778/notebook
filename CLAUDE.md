@@ -106,9 +106,8 @@ pip install -e ".[docs]"       # documentation dependencies
 pip install -e ".[dev,test,docs]"  # everything
 
 # Linting and formatting
-hatch run lint:style            # ruff format + ruff check
-hatch run lint:typing           # mypy
-hatch run lint:lint             # all lint checks
+hatch run lint:build            # ruff lint + ruff format (via pre-commit)
+hatch run typing:test           # mypy (via pre-commit)
 ```
 
 ### JavaScript/TypeScript (use `jlpm` not `npm` or `yarn` directly)
@@ -131,7 +130,7 @@ jlpm prettier:check    # Run Prettier (check only)
 
 ```bash
 hatch run docs:build   # Build Sphinx docs
-hatch run docs:live    # Live-reloading docs server
+hatch run docs:serve   # Serve built docs at localhost:8000
 ```
 
 ---
@@ -164,20 +163,21 @@ jlpm run build:test && jlpm run test
 
 ### UI / End-to-End Tests (Playwright)
 
+`ui-tests/` is not part of the root Yarn workspace, so its dependencies must be installed separately:
+
 ```bash
 cd ui-tests
-
-# Install browsers (first time only)
-playwright install
+jlpm                           # install ui-tests dependencies
+jlpm playwright install        # install browsers (first time only)
 
 # Run all UI tests
-playwright test
+jlpm test
 
 # Run with debug mode
-PWDEBUG=1 playwright test
+jlpm test:debug
 
 # Run specific test file
-playwright test tests/notebook.test.ts
+jlpm test -- tests/notebook.test.ts
 ```
 
 Configuration: `ui-tests/playwright.config.ts` and `ui-tests/jupyter_server_config.py`.
