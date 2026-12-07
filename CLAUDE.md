@@ -130,7 +130,7 @@ jlpm prettier:check    # Run Prettier (check only)
 
 ```bash
 hatch run docs:build   # Build Sphinx docs
-hatch run docs:serve   # Serve built docs at localhost:8000
+hatch run docs:serve   # Serve previously built docs at localhost:8000
 ```
 
 ---
@@ -177,7 +177,7 @@ jlpm test
 jlpm test:debug
 
 # Run specific test file
-jlpm test -- tests/notebook.test.ts
+jlpm test -- test/notebook.spec.ts
 ```
 
 Configuration: `ui-tests/playwright.config.ts` and `ui-tests/jupyter_server_config.py`.
@@ -276,8 +276,8 @@ jlpm
 
 ### Dependency Constraints
 
-- React is pinned to `18.0.26` (workspace resolution in root `package.json`)
-- Yjs is pinned to `13.5.40`
+- React resolved to `^18.2.0` (workspace resolution in root `package.json`; `18.0.26` is `@types/react`)
+- Yjs resolved to `^13.5.40`
 - JupyterLab pinned to `>=4.5.0a1,<4.6` (Python) and matching npm versions
 - Node.js version: 22.x (managed via Pixi/pixi.lock)
 - Yarn v3+ is required (see `.yarnrc.yml`, uses `node-modules` linker)
@@ -296,7 +296,7 @@ GitHub Actions workflows in `.github/workflows/`:
 |----------|---------|---------|
 | `build.yml` | push, PR, daily | Main CI: test, lint, coverage, docs |
 | `ui-tests.yml` | push, PR | Playwright E2E tests |
-| `publish-release.yml` | tag push | Publish to PyPI |
+| `publish-release.yml` | manual (`workflow_dispatch`) | Publish to PyPI |
 | `prep-release.yml` | manual | Prepare release branch |
 | `check-release.yml` | PR | Validate release PRs |
 
@@ -311,10 +311,10 @@ GitHub Actions workflows in `.github/workflows/`:
 Releases are managed with custom buildutils scripts:
 
 ```bash
-# Bump version (major/minor/patch/alpha/etc.)
+# Bump version — valid specifiers: major, minor, release, build, patch, next
 jlpm run release:bump <version-spec>
 
-# Patch version
+# Shortcut for patch bump
 jlpm run release:patch
 ```
 
@@ -363,7 +363,7 @@ jlpm clean && jlpm build
 **Extension not loading:**
 ```bash
 jupyter server extension list  # Check it's enabled
-jupyter lab build              # Rebuild lab assets if needed
+jlpm build                     # Rebuild Notebook's frontend (app/webpack.config.js)
 ```
 
 **Pre-commit mypy failures:**
